@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Future Insight - Newsletter Template Generator | Poste Italiane</title>
+    <style>
+        :root {
+            --poste-yellow: #FFCC00;
+            --poste-blue: #003DA5;
+            --poste-dark: #0a0e2a;
+            --poste-light: #F5F7FA;
+            --poste-gray: #6B7280;
+            --poste-border: #E5E7EB;
+            --poste-success: #10B981;
+            --section-border: #3a7bd5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--poste-light); color: #333; }
+
+        .toolbar {
+            background: var(--poste-dark);
+            color: white;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .toolbar-brand { display: flex; align-items: center; gap: 12px; }
+        .toolbar-brand .logo-icon {
+            width: 36px; height: 36px; background: var(--poste-yellow);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: var(--poste-blue); font-size: 14px;
+        }
+        .toolbar-brand h1 { font-size: 16px; font-weight: 600; }
+        .toolbar-brand span { font-size: 12px; opacity: 0.7; }
+        .toolbar-actions { display: flex; gap: 10px; }
+
+        .btn {
+            padding: 8px 18px; border: none; border-radius: 6px; cursor: pointer;
+            font-size: 13px; font-weight: 600; transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-primary { background: var(--poste-yellow); color: var(--poste-dark); }
+        .btn-primary:hover { background: #e6b800; }
+        .btn-secondary { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.2); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.25); }
+        .btn-success { background: var(--poste-success); color: white; }
+        .btn-success:hover { background: #059669; }
+
+        .app-layout { display: flex; height: calc(100vh - 56px); }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px; background: white; border-right: 1px solid var(--poste-border);
+            overflow-y: auto; padding: 20px; flex-shrink: 0;
+        }
+        .sidebar h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--poste-gray); margin-bottom: 12px; }
+        .section-list { list-style: none; margin-bottom: 24px; }
+        .section-list li {
+            padding: 10px 12px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; gap: 10px; font-size: 14px;
+            transition: all 0.15s; margin-bottom: 4px;
+        }
+        .section-list li:hover { background: var(--poste-light); }
+        .section-list li.active { background: #EBF5FF; color: var(--poste-blue); font-weight: 600; }
+        .section-list li .icon {
+            width: 28px; height: 28px; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; background: var(--poste-light);
+        }
+        .section-list li.active .icon { background: var(--poste-blue); color: white; }
+
+        .add-section-btn {
+            width: 100%; padding: 10px; border: 2px dashed var(--poste-border);
+            border-radius: 8px; background: none; color: var(--poste-gray);
+            cursor: pointer; font-size: 13px; transition: all 0.2s;
+        }
+        .add-section-btn:hover { border-color: var(--poste-blue); color: var(--poste-blue); }
+
+        /* Editor Panel */
+        .editor-panel {
+            width: 360px; background: white; border-right: 1px solid var(--poste-border);
+            overflow-y: auto; padding: 20px; flex-shrink: 0;
+        }
+        .editor-panel h3 { font-size: 15px; margin-bottom: 16px; color: var(--poste-dark); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block; font-size: 12px; font-weight: 600; color: var(--poste-gray);
+            margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--poste-border);
+            border-radius: 6px; font-size: 14px; font-family: inherit; transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none; border-color: var(--poste-blue); box-shadow: 0 0 0 3px rgba(0,61,165,0.1);
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .color-picker-group { display: flex; align-items: center; gap: 10px; }
+        .color-picker-group input[type="color"] { width: 40px; height: 40px; padding: 2px; border-radius: 8px; cursor: pointer; }
+        .color-picker-group input[type="text"] { flex: 1; }
+
+        .delete-section-btn {
+            width: 100%; padding: 10px; border: 1px solid #FCA5A5; border-radius: 6px;
+            background: #FEF2F2; color: #DC2626; cursor: pointer; font-size: 13px;
+            font-weight: 600; margin-top: 20px; transition: all 0.2s;
+        }
+        .delete-section-btn:hover { background: #FEE2E2; }
+
+        /* Preview Area */
+        .preview-area {
+            flex: 1; overflow-y: auto; background: #2a2a2a; padding: 30px;
+            display: flex; justify-content: center;
+        }
+        .preview-frame {
+            width: 640px; background: #111; box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+            border-radius: 4px; overflow: hidden; height: fit-content;
+        }
+
+        .notification {
+            position: fixed; bottom: 20px; right: 20px; padding: 12px 20px;
+            background: var(--poste-success); color: white; border-radius: 8px;
+            font-size: 14px; font-weight: 600; transform: translateY(100px);
+            opacity: 0; transition: all 0.3s; z-index: 2000;
+        }
+        .notification.show { transform: translateY(0); opacity: 1; }
+
+        .item-card {
+            background: #f9fafb; padding: 12px; border-radius: 8px; margin: 12px 0;
+            border: 1px solid var(--poste-border);
+        }
+        .item-card-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+        }
+        .item-card-header strong { font-size: 12px; color: var(--poste-gray); }
+        .item-card-header button {
+            background: none; border: none; color: #DC2626; cursor: pointer; font-size: 18px; padding: 2px 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <div class="toolbar-brand">
+        <div class="logo-icon">PI</div>
+        <div>
+            <h1>AI Future Insight - Newsletter Generator</h1>
+            <span>Poste Italiane</span>
+        </div>
+    </div>
+    <div class="toolbar-actions">
+        <button class="btn btn-secondary" onclick="resetTemplate()">&#8635; Reset</button>
+        <button class="btn btn-secondary" onclick="previewFullscreen()">&#9744; Anteprima</button>
+        <button class="btn btn-primary" onclick="copyHTML()">&#128203; Copia HTML</button>
+        <button class="btn btn-success" onclick="downloadHTML()">&#11015; Scarica HTML</button>
+    </div>
+</div>
+
+<div class="app-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h3>Sezioni Newsletter</h3>
+        <ul class="section-list" id="sectionList"></ul>
+        <button class="add-section-btn" onclick="showAddSectionMenu()">+ Aggiungi Sezione</button>
+        <div id="addSectionMenu" style="display:none; margin-top: 12px;">
+            <h3 style="margin-top:16px;">Tipo Sezione</h3>
+            <ul class="section-list">
+                <li onclick="addSection('header')"><span class="icon">H</span> Header Banner</li>
+                <li onclick="addSection('edition_bar')"><span class="icon">N</span> Barra Edizione</li>
+                <li onclick="addSection('stato_ai')"><span class="icon">&#128200;</span> Lo Stato dell'AI</li>
+                <li onclick="addSection('insight')"><span class="icon">&#128161;</span> Insight del Mese</li>
+                <li onclick="addSection('tool')"><span class="icon">&#9881;</span> Tool</li>
+                <li onclick="addSection('prompt')"><span class="icon">&#128172;</span> Prompt del Mese</li>
+                <li onclick="addSection('link_utili')"><span class="icon">&#128279;</span> Link Utili</li>
+                <li onclick="addSection('divider')"><span class="icon">&#8212;</span> Separatore</li>
+                <li onclick="addSection('custom')"><span class="icon">&#10010;</span> Sezione Custom</li>
+                <li onclick="addSection('footer')"><span class="icon">F</span> Footer</li>
+            </ul>
+        </div>
+
+        <div style="margin-top: 24px;">
+            <h3>Impostazioni Globali</h3>
+            <div class="form-group">
+                <label>Numero Newsletter</label>
+                <input type="text" id="globalNumber" value="#0" oninput="renderPreview()">
+            </div>
+            <div class="form-group">
+                <label>Nome Edizione</label>
+                <input type="text" id="globalEditionName" value="NUMERO ZERO" oninput="renderPreview()">
+            </div>
+            <div class="form-group">
+                <label>Mese/Anno</label>
+                <input type="text" id="globalDate" value="Aprile 2026" oninput="renderPreview()">
+            </div>
+        </div>
+    </div>
+
+    <!-- EDITOR PANEL -->
+    <div class="editor-panel" id="editorPanel">
+        <div style="text-align:center; padding: 60px 20px; color: var(--poste-gray);">
+            <p style="font-size: 40px; margin-bottom: 12px;">&#9998;</p>
+            <p style="font-size: 14px;">Seleziona una sezione<br>per modificarla</p>
+        </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-area">
+        <div class="preview-frame" id="previewFrame"></div>
+    </div>
+</div>
+
+<div class="notification" id="notification"></div>
+
+<script>
+// ============================================
+// SVG ICONS for section headers (AI-themed)
+// ============================================
+const SECTION_ICONS = {
+    stato_ai: `<svg width="50" height="50" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="25" cy="25" r="22" fill="#0a1628" stroke="#3a7bd5" stroke-width="1.5"/>
+        <circle cx="25" cy="18" r="7" fill="none" stroke="#FFCC00" stroke-width="1.5"/>
+        <path d="M15 35 Q25 28 35 35" fill="none" stroke="#FFCC00" stroke-width="1.5"/>
+        <circle cx="18" cy="18" r="1.5" fill="#3a7bd5"/>
+        <circle cx="32" cy="18" r="1.5" fill="#3a7bd5"/>
+        <line x1="25" y1="11" x2="25" y2="6" stroke="#3a7bd5" stroke-width="1"/>
+        <line x1="17" y1="13" x2="13" y2="9" stroke="#3a7bd5" stroke-width="1"/>
+        <line x1="33" y1="13" x2="37" y2="9" stroke="#3a7bd5" stroke-width="1"/>
+        <circle cx="25" cy="5" r="1.5" fill="#FFCC00"/>
+        <circle cx="12" cy="8" r="1.5" fill="#FFCC00"/>
+        <circle cx="38" cy="8" r="1.5" fill="#FFCC00"/>
+    </svg>`,
+    insight: `<svg width="50" height="50" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="25" cy="25" r="22" fill="#0a1628" stroke="#3a7bd5" stroke-width="1.5"/>
+        <circle cx="25" cy="20" r="9" fill="none" stroke="#FFCC00" stroke-width="1.5"/>
+        <path d="M20 29 L20 35 L30 35 L30 29" fill="none" stroke="#FFCC00" stroke-width="1.5"/>
+        <line x1="21" y1="37" x2="29" y2="37" stroke="#FFCC00" stroke-width="1.5"/>
+        <line x1="25" y1="8" x2="25" y2="4" stroke="#3a7bd5" stroke-width="1"/>
+        <line x1="36" y1="12" x2="39" y2="9" stroke="#3a7bd5" stroke-width="1"/>
+        <line x1="14" y1="12" x2="11" y2="9" stroke="#3a7bd5" stroke-width="1"/>
+        <line x1="39" y1="20" x2="43" y2="20" stroke="#3a7bd5" stroke-width="1"/>
+        <line x1="7" y1="20" x2="11" y2="20" stroke="#3a7bd5" stroke-width="1"/>
+    </svg>`,
+    tool: `<svg width="50" height="50" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="25" cy="25" r="22" fill="#0a1628" stroke="#3a7bd5" stroke-width="1.5"/>
+        <circle cx="25" cy="25" r="10" fill="none" stroke="#FFCC00" stroke-width="1.5"/>
+        <circle cx="25" cy="25" r="4" fill="#FFCC00"/>
+        <line x1="25" y1="3" x2="25" y2="12" stroke="#3a7bd5" stroke-width="1.5"/>
+        <line x1="25" y1="38" x2="25" y2="47" stroke="#3a7bd5" stroke-width="1.5"/>
+        <line x1="3" y1="25" x2="12" y2="25" stroke="#3a7bd5" stroke-width="1.5"/>
+        <line x1="38" y1="25" x2="47" y2="25" stroke="#3a7bd5" stroke-width="1.5"/>
+        <line x1="10" y1="10" x2="17" y2="17" stroke="#3a7bd5" stroke-width="1"/>
+        <line x1="33" y1="33" x2="40" y2="40" stroke="#3a7bd5" stroke-width="1"/>
+        <line x1="40" y1="10" x2="33" y2="17" stroke="#3a7bd5" stroke-width="1"/>
+        <line x1="17" y1="33" x2="10" y2="40" stroke="#3a7bd5" stroke-width="1"/>
+    </svg>`,
+    prompt: `<svg width="50" height="50" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="25" cy="25" r="22" fill="#0a1628" stroke="#3a7bd5" stroke-width="1.5"/>
+        <rect x="12" y="12" width="26" height="20" rx="3" fill="none" stroke="#FFCC00" stroke-width="1.5"/>
+        <text x="17" y="26" font-family="monospace" font-size="14" fill="#FFCC00">AI_</text>
+        <path d="M18 35 L25 40 L32 35" fill="none" stroke="#3a7bd5" stroke-width="1.5"/>
+    </svg>`,
+    link_utili: `<svg width="50" height="50" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="25" cy="25" r="22" fill="#0a1628" stroke="#3a7bd5" stroke-width="1.5"/>
+        <circle cx="18" cy="18" r="5" fill="none" stroke="#FFCC00" stroke-width="1.5"/>
+        <circle cx="32" cy="32" r="5" fill="none" stroke="#FFCC00" stroke-width="1.5"/>
+        <line x1="22" y1="22" x2="28" y2="28" stroke="#FFCC00" stroke-width="1.5"/>
+        <circle cx="35" cy="12" r="2" fill="#3a7bd5"/>
+        <circle cx="15" cy="38" r="2" fill="#3a7bd5"/>
+        <line x1="35" y1="14" x2="35" y2="20" stroke="#3a7bd5" stroke-width="1"/>
+        <line x1="15" y1="30" x2="15" y2="36" stroke="#3a7bd5" stroke-width="1"/>
+    </svg>`
+};
+
+function svgToDataUri(svg) {
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+}
+
+// ============================================
+// DATA MODEL
+// ============================================
+let sections = [];
+let activeSectionId = null;
+let idCounter = 0;
+
+const sectionDefaults = {
+    header: {
+        type: 'header', label: 'Header Banner', icon: 'H',
+        data: { logoText: 'Posteitaliane' }
+    },
+    edition_bar: {
+        type: 'edition_bar', label: 'Barra Edizione', icon: 'N',
+        data: {}
+    },
+    stato_ai: {
+        type: 'stato_ai', label: 'Lo Stato dell\'AI', icon: '&#128200;',
+        data: {
+            title: 'LO STATO DELL\'AI 2026',
+            readTime: '2 minuti di lettura',
+            content: 'Nel 2026 l\'AI è passata da "chatbot" a sistemi che ragionano e agiscono.\nIl focus è su agenti che usano browser, file, software e strumenti per svolgere compiti reali.\nLa competizione non è più solo sulla qualità del testo, ma su affidabilità, coding, multimodalità e automazione.\nCrescono anche i modelli efficienti/open, oltre ai grandi modelli proprietari integrati negli ecosistemi big tech.\nIn parallelo, la regolazione è diventata centrale: l\'AI nel 2026 è più utile, più concreta e più governata.'
+        }
+    },
+    insight: {
+        type: 'insight', label: 'Insight del Mese', icon: '&#128161;',
+        data: {
+            title: 'INSIGHT DEL MESE',
+            readTime: '2 minuti di lettura',
+            content: 'Sample ipsum dolor sit amet, consectetur'
+        }
+    },
+    tool: {
+        type: 'tool', label: 'Tool', icon: '&#9881;',
+        data: {
+            title: 'TOOL',
+            readTime: '2 minuti di lettura',
+            content: 'Sample ipsum dolor sit amet, consectetur'
+        }
+    },
+    prompt: {
+        type: 'prompt', label: 'Prompt del Mese', icon: '&#128172;',
+        data: {
+            title: 'PROMPT DEL MESE',
+            readTime: '2 minuti di lettura',
+            content: 'Sample ipsum dolor sit amet, consectetur',
+            showLibraryLink: true,
+            libraryLinkText: 'Trova questo e altri prompt nella',
+            libraryLinkLabel: 'Libreria Prompt',
+            libraryLinkSuffix: 'su SharePoint',
+            libraryUrl: '#'
+        }
+    },
+    link_utili: {
+        type: 'link_utili', label: 'Link Utili', icon: '&#128279;',
+        data: {
+            title: 'LINK UTILI',
+            readTime: '2 minuti di lettura',
+            links: [
+                { text: 'Sample ipsum dolor sit amet, consectetur', url: '#' },
+                { text: '......', url: '#' },
+                { text: '......', url: '#' },
+                { text: '......', url: '#' }
+            ]
+        }
+    },
+    divider: {
+        type: 'divider', label: 'Separatore', icon: '&#8212;',
+        data: { color: '#FFCC00', height: 3 }
+    },
+    custom: {
+        type: 'custom', label: 'Sezione Custom', icon: '&#10010;',
+        data: {
+            title: 'TITOLO SEZIONE',
+            readTime: '2 minuti di lettura',
+            iconType: 'insight',
+            content: 'Contenuto della sezione personalizzata...',
+            showLibraryLink: false,
+            libraryLinkText: '',
+            libraryLinkLabel: '',
+            libraryLinkSuffix: '',
+            libraryUrl: '#'
+        }
+    },
+    footer: {
+        type: 'footer', label: 'Footer', icon: 'F',
+        data: {}
+    }
+};
+
+// ============================================
+// INIT
+// ============================================
+function initDefaultTemplate() {
+    sections = [];
+    ['header', 'edition_bar', 'stato_ai', 'divider', 'insight', 'divider', 'tool', 'divider', 'prompt', 'divider', 'link_utili', 'footer'].forEach(type => {
+        addSection(type, true);
+    });
+    activeSectionId = null;
+    renderSidebar();
+    renderPreview();
+}
+
+function addSection(type, silent) {
+    const def = JSON.parse(JSON.stringify(sectionDefaults[type]));
+    const section = { id: 'section_' + (++idCounter), ...def };
+    sections.push(section);
+    if (!silent) {
+        document.getElementById('addSectionMenu').style.display = 'none';
+        renderSidebar();
+        renderPreview();
+        selectSection(section.id);
+    }
+}
+
+function removeSection(id) {
+    sections = sections.filter(s => s.id !== id);
+    if (activeSectionId === id) activeSectionId = null;
+    renderSidebar(); renderEditorPanel(); renderPreview();
+}
+
+function moveSection(id, dir) {
+    const idx = sections.findIndex(s => s.id === id);
+    const nIdx = idx + dir;
+    if (nIdx < 0 || nIdx >= sections.length) return;
+    [sections[idx], sections[nIdx]] = [sections[nIdx], sections[idx]];
+    renderSidebar(); renderPreview();
+}
+
+function selectSection(id) { activeSectionId = id; renderSidebar(); renderEditorPanel(); }
+function showAddSectionMenu() {
+    const m = document.getElementById('addSectionMenu');
+    m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+
+// ============================================
+// SIDEBAR RENDER
+// ============================================
+function renderSidebar() {
+    const list = document.getElementById('sectionList');
+    list.innerHTML = sections.map((s, i) => `
+        <li class="${s.id === activeSectionId ? 'active' : ''}" onclick="selectSection('${s.id}')">
+            <span class="icon">${s.icon}</span>
+            <span style="flex:1">${s.label}</span>
+            <span style="font-size:11px;color:#999;display:flex;gap:2px;">
+                ${i > 0 ? `<span onclick="event.stopPropagation();moveSection('${s.id}',-1)" style="cursor:pointer;padding:2px 4px;">&#9650;</span>` : ''}
+                ${i < sections.length - 1 ? `<span onclick="event.stopPropagation();moveSection('${s.id}',1)" style="cursor:pointer;padding:2px 4px;">&#9660;</span>` : ''}
+            </span>
+        </li>
+    `).join('');
+}
+
+// ============================================
+// EDITOR PANEL
+// ============================================
+function renderEditorPanel() {
+    const panel = document.getElementById('editorPanel');
+    if (!activeSectionId) {
+        panel.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--poste-gray);">
+            <p style="font-size:40px;margin-bottom:12px;">&#9998;</p>
+            <p style="font-size:14px;">Seleziona una sezione<br>per modificarla</p></div>`;
+        return;
+    }
+    const s = sections.find(x => x.id === activeSectionId);
+    if (!s) return;
+    let html = `<h3>Modifica: ${s.label}</h3>`;
+
+    switch (s.type) {
+        case 'header':
+            html += ff('Testo Logo', 'text', s.data, 'logoText');
+            break;
+        case 'edition_bar':
+            html += `<p style="font-size:13px;color:var(--poste-gray);margin-bottom:12px;">Questa sezione usa le impostazioni globali (numero, nome edizione) dalla sidebar.</p>`;
+            break;
+        case 'stato_ai':
+            html += ff('Titolo', 'text', s.data, 'title');
+            html += ff('Tempo di Lettura', 'text', s.data, 'readTime');
+            html += ff('Contenuto (una frase per riga)', 'textarea', s.data, 'content');
+            break;
+        case 'insight':
+        case 'tool':
+            html += ff('Titolo', 'text', s.data, 'title');
+            html += ff('Tempo di Lettura', 'text', s.data, 'readTime');
+            html += ff('Contenuto', 'textarea', s.data, 'content');
+            break;
+        case 'prompt':
+            html += ff('Titolo', 'text', s.data, 'title');
+            html += ff('Tempo di Lettura', 'text', s.data, 'readTime');
+            html += ff('Contenuto', 'textarea', s.data, 'content');
+            html += `<div style="border-top:1px solid var(--poste-border);margin:16px 0;padding-top:16px;">
+                <strong style="font-size:12px;color:var(--poste-gray);">LINK LIBRERIA PROMPT</strong></div>`;
+            html += ffCheck('Mostra Link Libreria', s.data, 'showLibraryLink');
+            html += ff('Testo Prima del Link', 'text', s.data, 'libraryLinkText');
+            html += ff('Testo Link', 'text', s.data, 'libraryLinkLabel');
+            html += ff('Testo Dopo il Link', 'text', s.data, 'libraryLinkSuffix');
+            html += ff('URL', 'text', s.data, 'libraryUrl');
+            break;
+        case 'link_utili':
+            html += ff('Titolo', 'text', s.data, 'title');
+            html += ff('Tempo di Lettura', 'text', s.data, 'readTime');
+            s.data.links.forEach((lnk, i) => {
+                html += `<div class="item-card">
+                    <div class="item-card-header"><strong>LINK ${i + 1}</strong>
+                    <button onclick="removeLink(${i})">&times;</button></div>`;
+                html += ffIdx('Testo', 'text', i, 'text', lnk.text, 'updateLink');
+                html += ffIdx('URL', 'text', i, 'url', lnk.url, 'updateLink');
+                html += `</div>`;
+            });
+            html += `<button class="add-section-btn" style="margin-top:8px;" onclick="addLink()">+ Aggiungi Link</button>`;
+            break;
+        case 'divider':
+            html += ffColor('Colore', s.data, 'color');
+            html += `<div class="form-group"><label>Altezza (px)</label>
+                <input type="number" value="${s.data.height}" min="1" max="10" oninput="uf(this.value,'height')"></div>`;
+            break;
+        case 'custom':
+            html += ff('Titolo', 'text', s.data, 'title');
+            html += ff('Tempo di Lettura', 'text', s.data, 'readTime');
+            html += `<div class="form-group"><label>Icona</label>
+                <select onchange="uf(this.value,'iconType')">
+                    <option value="insight" ${s.data.iconType==='insight'?'selected':''}>Insight (Lampadina)</option>
+                    <option value="tool" ${s.data.iconType==='tool'?'selected':''}>Tool (Ingranaggio)</option>
+                    <option value="prompt" ${s.data.iconType==='prompt'?'selected':''}>Prompt (Terminale)</option>
+                    <option value="link_utili" ${s.data.iconType==='link_utili'?'selected':''}>Link (Catena)</option>
+                    <option value="stato_ai" ${s.data.iconType==='stato_ai'?'selected':''}>AI (Cervello)</option>
+                </select></div>`;
+            html += ff('Contenuto', 'textarea', s.data, 'content');
+            html += ffCheck('Mostra Link in Fondo', s.data, 'showLibraryLink');
+            if (s.data.showLibraryLink) {
+                html += ff('Testo Prima del Link', 'text', s.data, 'libraryLinkText');
+                html += ff('Testo Link', 'text', s.data, 'libraryLinkLabel');
+                html += ff('Testo Dopo il Link', 'text', s.data, 'libraryLinkSuffix');
+                html += ff('URL', 'text', s.data, 'libraryUrl');
+            }
+            break;
+        case 'footer':
+            html += `<p style="font-size:13px;color:var(--poste-gray);">Il footer mostra automaticamente il numero e la data dalle impostazioni globali.</p>`;
+            break;
+    }
+
+    if (s.type !== 'edition_bar' && s.type !== 'footer') {
+        html += `<button class="delete-section-btn" onclick="removeSection('${s.id}')">&#128465; Rimuovi Sezione</button>`;
+    }
+    panel.innerHTML = html;
+}
+
+// Form field helpers
+function ff(label, type, data, key) {
+    const val = (data[key] || '').replace(/"/g, '&quot;');
+    if (type === 'textarea') {
+        return `<div class="form-group"><label>${label}</label>
+            <textarea oninput="uf(this.value,'${key}')">${data[key] || ''}</textarea></div>`;
+    }
+    return `<div class="form-group"><label>${label}</label>
+        <input type="text" value="${val}" oninput="uf(this.value,'${key}')"></div>`;
+}
+function ffColor(label, data, key) {
+    const val = data[key] || '#FFCC00';
+    return `<div class="form-group"><label>${label}</label>
+        <div class="color-picker-group">
+            <input type="color" value="${val}" oninput="this.nextElementSibling.value=this.value;uf(this.value,'${key}')">
+            <input type="text" value="${val}" oninput="this.previousElementSibling.value=this.value;uf(this.value,'${key}')">
+        </div></div>`;
+}
+function ffCheck(label, data, key) {
+    return `<div class="form-group" style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" ${data[key]?'checked':''} onchange="uf(this.checked,'${key}')" style="width:auto;">
+        <label style="margin:0;text-transform:none;font-size:13px;">${label}</label></div>`;
+}
+function ffIdx(label, type, idx, key, val, fn) {
+    const escaped = (val || '').replace(/"/g, '&quot;');
+    return `<div class="form-group"><label>${label}</label>
+        <input type="text" value="${escaped}" oninput="${fn}(${idx},'${key}',this.value)"></div>`;
+}
+
+// Data update helpers
+function uf(value, key) {
+    const s = sections.find(x => x.id === activeSectionId);
+    if (s) { s.data[key] = value; renderPreview(); }
+}
+function updateLink(idx, key, value) {
+    const s = sections.find(x => x.id === activeSectionId);
+    if (s && s.data.links && s.data.links[idx]) { s.data.links[idx][key] = value; renderPreview(); }
+}
+function addLink() {
+    const s = sections.find(x => x.id === activeSectionId);
+    if (s) { s.data.links.push({ text: 'Nuovo link...', url: '#' }); renderEditorPanel(); renderPreview(); }
+}
+function removeLink(idx) {
+    const s = sections.find(x => x.id === activeSectionId);
+    if (s && s.data.links.length > 1) { s.data.links.splice(idx, 1); renderEditorPanel(); renderPreview(); }
+}
+
+// ============================================
+// EMAIL HTML RENDERING
+// ============================================
+function esc(str) { const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML; }
+
+function getGlobal(id) { return document.getElementById(id).value; }
+
+function renderPreview() {
+    document.getElementById('previewFrame').innerHTML = generateEmailHTML(false);
+}
+
+function generateEmailHTML(standalone) {
+    const num = getGlobal('globalNumber');
+    const edName = getGlobal('globalEditionName');
+    const date = getGlobal('globalDate');
+    let body = sections.map(s => renderSection(s, num, edName, date)).join('');
+
+    if (standalone) {
+        return `<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Future Insight - Newsletter Poste Italiane</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+</head>
+<body style="margin:0;padding:0;background-color:#111111;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+<center>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#111111;">
+<tr><td align="center" style="padding:0;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;background-color:#FFFFFF;">
+${body}
+</table>
+</td></tr>
+</table>
+</center>
+</body>
+</html>`;
+    }
+    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">${body}</table>`;
+}
+
+function renderSection(s, num, edName, date) {
+    const d = s.data;
+    switch (s.type) {
+
+        case 'header':
+            return `<tr><td style="padding:0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:linear-gradient(180deg, #0a1628 0%, #0d2147 40%, #0a1628 100%);position:relative;">
+                <tr><td style="padding:0;text-align:right;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr><td style="padding:12px 16px 0 0;text-align:right;">
+                        <span style="background:#FFCC00;color:#003DA5;font-size:13px;font-weight:bold;font-style:italic;padding:4px 14px;display:inline-block;">${esc(d.logoText)}</span>
+                    </td></tr>
+                    </table>
+                </td></tr>
+                <tr><td style="text-align:center;padding:25px 40px 30px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+                    <tr>
+                    <td style="vertical-align:middle;padding-right:12px;">
+                        <div style="width:60px;height:60px;border-radius:50%;border:2px solid #3a7bd5;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#0d2147,#0a1628);">
+                            <svg width="36" height="36" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="18" cy="14" r="8" fill="none" stroke="#FFCC00" stroke-width="1.5"/>
+                                <path d="M12 22 Q18 18 24 22 L24 28 Q18 24 12 28 Z" fill="none" stroke="#FFCC00" stroke-width="1"/>
+                                <circle cx="14" cy="13" r="1" fill="#3a7bd5"/>
+                                <circle cx="22" cy="13" r="1" fill="#3a7bd5"/>
+                                <line x1="18" y1="6" x2="18" y2="2" stroke="#3a7bd5" stroke-width="1"/>
+                                <line x1="12" y1="8" x2="9" y2="5" stroke="#3a7bd5" stroke-width="1"/>
+                                <line x1="24" y1="8" x2="27" y2="5" stroke="#3a7bd5" stroke-width="1"/>
+                                <circle cx="18" cy="1" r="1.2" fill="#FFCC00"/>
+                                <circle cx="8" cy="4" r="1.2" fill="#FFCC00"/>
+                                <circle cx="28" cy="4" r="1.2" fill="#FFCC00"/>
+                            </svg>
+                        </div>
+                    </td>
+                    <td style="vertical-align:middle;">
+                        <span style="font-size:28px;font-weight:800;color:#FFCC00;letter-spacing:2px;text-shadow:0 0 20px rgba(255,204,0,0.3);">AI</span><br>
+                        <span style="font-size:16px;font-weight:700;color:#FFFFFF;letter-spacing:4px;">FUTURE</span><br>
+                        <span style="font-size:18px;font-weight:700;color:#FFFFFF;letter-spacing:6px;">INSIGHT</span>
+                    </td>
+                    </tr></table>
+                    <!-- Circuit lines decoration -->
+                    <div style="margin-top:8px;">
+                        <span style="display:inline-block;width:40px;height:1px;background:#3a7bd5;margin:0 3px;"></span>
+                        <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#3a7bd5;vertical-align:middle;margin:0 3px;"></span>
+                        <span style="display:inline-block;width:80px;height:1px;background:#3a7bd5;margin:0 3px;"></span>
+                        <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#FFCC00;vertical-align:middle;margin:0 3px;"></span>
+                        <span style="display:inline-block;width:40px;height:1px;background:#3a7bd5;margin:0 3px;"></span>
+                    </div>
+                </td></tr>
+                </table>
+            </td></tr>`;
+
+        case 'edition_bar':
+            return `<tr><td style="padding:0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td style="background:#FFCC00;padding:8px 20px;">
+                    <span style="font-size:12px;font-weight:800;color:#003DA5;letter-spacing:2px;">NEWSLETTER &nbsp;${esc(num)} — ${esc(edName)}</span>
+                </td></tr>
+                </table>
+            </td></tr>`;
+
+        case 'stato_ai': {
+            const lines = (d.content || '').split('\n').filter(l => l.trim());
+            const contentHtml = lines.map(l => `<span style="font-size:13px;line-height:1.7;color:#1a1a1a;font-style:italic;font-weight:600;">${esc(l)}</span><br>`).join('');
+            return `<tr><td style="padding:20px 25px 10px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td>
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                        <td style="vertical-align:middle;">
+                            <span style="font-size:15px;font-weight:800;color:#003DA5;letter-spacing:0.5px;">${esc(d.title)}</span>
+                        </td>
+                        <td style="vertical-align:middle;padding-left:10px;">
+                            <span style="font-size:11px;color:#888;">&#9201; ${esc(d.readTime)}</span>
+                        </td>
+                    </tr></table>
+                    <div style="margin-top:16px;">
+                        ${contentHtml}
+                    </div>
+                </td></tr>
+                </table>
+            </td></tr>`;
+        }
+
+        case 'insight':
+        case 'tool':
+        case 'custom': {
+            const iconKey = s.type === 'custom' ? (d.iconType || 'insight') : s.type;
+            const iconSvg = SECTION_ICONS[iconKey] || SECTION_ICONS.insight;
+            const iconUri = svgToDataUri(iconSvg);
+            let extraHtml = '';
+            if ((s.type === 'prompt' || s.type === 'custom') && d.showLibraryLink) {
+                extraHtml = `<div style="margin-top:10px;padding:8px 0;font-size:12px;color:#666;">
+                    &#128203; ${esc(d.libraryLinkText)} <a href="${esc(d.libraryUrl)}" style="color:#003DA5;font-weight:700;text-decoration:none;">${esc(d.libraryLinkLabel)}</a> ${esc(d.libraryLinkSuffix)}
+                </div>`;
+            }
+            return `<tr><td style="padding:20px 25px 10px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td>
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                        <td style="vertical-align:middle;width:50px;">
+                            <img src="${iconUri}" width="50" height="50" alt="" style="display:block;">
+                        </td>
+                        <td style="vertical-align:middle;padding-left:12px;">
+                            <span style="font-size:15px;font-weight:800;color:#003DA5;letter-spacing:0.5px;">${esc(d.title)}</span><br>
+                            <span style="font-size:11px;color:#888;">${esc(d.readTime)}</span>
+                        </td>
+                    </tr></table>
+                    <div style="margin-top:14px;border:1.5px solid #3a7bd5;border-radius:6px;padding:18px 16px;min-height:80px;">
+                        <span style="font-size:13px;line-height:1.7;color:#555;">${esc(d.content)}</span>
+                    </div>
+                    ${extraHtml}
+                </td></tr>
+                </table>
+            </td></tr>`;
+        }
+
+        case 'prompt': {
+            const iconSvg = SECTION_ICONS.prompt;
+            const iconUri = svgToDataUri(iconSvg);
+            let libHtml = '';
+            if (d.showLibraryLink) {
+                libHtml = `<div style="margin-top:10px;padding:8px 0;font-size:12px;color:#666;">
+                    &#128203; ${esc(d.libraryLinkText)} <a href="${esc(d.libraryUrl)}" style="color:#003DA5;font-weight:700;text-decoration:none;">${esc(d.libraryLinkLabel)}</a> ${esc(d.libraryLinkSuffix)}
+                </div>`;
+            }
+            return `<tr><td style="padding:20px 25px 10px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td>
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                        <td style="vertical-align:middle;width:50px;">
+                            <img src="${iconUri}" width="50" height="50" alt="" style="display:block;">
+                        </td>
+                        <td style="vertical-align:middle;padding-left:12px;">
+                            <span style="font-size:15px;font-weight:800;color:#003DA5;letter-spacing:0.5px;">${esc(d.title)}</span><br>
+                            <span style="font-size:11px;color:#888;">${esc(d.readTime)}</span>
+                        </td>
+                    </tr></table>
+                    <div style="margin-top:14px;border:1.5px solid #3a7bd5;border-radius:6px;padding:18px 16px;min-height:80px;">
+                        <span style="font-size:13px;line-height:1.7;color:#555;">${esc(d.content)}</span>
+                    </div>
+                    ${libHtml}
+                </td></tr>
+                </table>
+            </td></tr>`;
+        }
+
+        case 'link_utili': {
+            const iconSvg = SECTION_ICONS.link_utili;
+            const iconUri = svgToDataUri(iconSvg);
+            const linksHtml = (d.links || []).map(l =>
+                `<li style="margin-bottom:4px;"><a href="${esc(l.url)}" style="color:#333;text-decoration:none;font-size:13px;">${esc(l.text)}</a></li>`
+            ).join('');
+            return `<tr><td style="padding:20px 25px 10px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td>
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                        <td style="vertical-align:middle;width:50px;">
+                            <img src="${iconUri}" width="50" height="50" alt="" style="display:block;">
+                        </td>
+                        <td style="vertical-align:middle;padding-left:12px;">
+                            <span style="font-size:15px;font-weight:800;color:#003DA5;letter-spacing:0.5px;">${esc(d.title)}</span><br>
+                            <span style="font-size:11px;color:#888;">${esc(d.readTime)}</span>
+                        </td>
+                    </tr></table>
+                    <div style="margin-top:14px;border:1.5px solid #3a7bd5;border-radius:6px;padding:18px 16px;min-height:60px;">
+                        <ul style="margin:0;padding:0 0 0 16px;list-style:disc;">
+                            ${linksHtml}
+                        </ul>
+                    </div>
+                </td></tr>
+                </table>
+            </td></tr>`;
+        }
+
+        case 'divider':
+            return `<tr><td style="padding:8px 25px;">
+                <div style="height:${d.height || 3}px;background:${d.color || '#FFCC00'};"></div>
+            </td></tr>`;
+
+        case 'footer':
+            return `<tr><td style="padding:0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:linear-gradient(180deg, #0a1628 0%, #0d2147 50%, #0a1628 100%);">
+                <tr><td style="text-align:center;padding:20px;">
+                    <!-- Circuit lines -->
+                    <div style="margin-bottom:10px;">
+                        <span style="display:inline-block;width:30px;height:1px;background:#3a7bd5;margin:0 2px;"></span>
+                        <span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:#FFCC00;vertical-align:middle;margin:0 2px;"></span>
+                        <span style="display:inline-block;width:60px;height:1px;background:#3a7bd5;margin:0 2px;"></span>
+                        <span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:#3a7bd5;vertical-align:middle;margin:0 2px;"></span>
+                        <span style="display:inline-block;width:30px;height:1px;background:#3a7bd5;margin:0 2px;"></span>
+                    </div>
+                    <span style="font-size:13px;font-weight:700;color:#FFCC00;letter-spacing:1px;">N°${esc(num.replace('#',''))} – ${esc(date)}</span>
+                </td></tr>
+                </table>
+            </td></tr>`;
+
+        default:
+            return '';
+    }
+}
+
+// ============================================
+// EXPORT ACTIONS
+// ============================================
+function copyHTML() {
+    navigator.clipboard.writeText(generateEmailHTML(true)).then(() => showNotif('HTML copiato negli appunti!'));
+}
+function downloadHTML() {
+    const blob = new Blob([generateEmailHTML(true)], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'newsletter-ai-future-insight.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showNotif('Newsletter scaricata!');
+}
+function previewFullscreen() {
+    const w = window.open('', '_blank');
+    w.document.write(generateEmailHTML(true));
+    w.document.close();
+}
+function resetTemplate() {
+    if (confirm('Vuoi resettare il template? Tutte le modifiche andranno perse.')) initDefaultTemplate();
+}
+function showNotif(msg) {
+    const el = document.getElementById('notification');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// INIT
+initDefaultTemplate();
+</script>
+</body>
+</html>
